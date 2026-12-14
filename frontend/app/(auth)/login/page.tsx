@@ -3,50 +3,48 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import type { SubmitEvent  } from 'react';
+import type { SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-    const router = useRouter();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
+    if (isLoading) return;
 
-        if (isLoading) return;
+    setError('');
+    setIsLoading(true);
 
-        setError('');
-        setIsLoading(true);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
-        try {
-            const response = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, password }),
-            });
+      const result = await response.json();
 
-            const result = await response.json();
+      if (!response.ok || !result.success) {
+        setError(result.message || 'Impossible de se connecter.');
+        return;
+      }
 
-            if (!response.ok || !result.success) {
-            setError(result.message || 'Impossible de se connecter.');
-            return;
-            }
-
-            router.replace('/dashboard');
-            router.refresh();
-        } catch {
-            setError('Une erreur est survenue. Veuillez réessayer.');
-        } finally {
-            setIsLoading(false);
-        }
+      router.replace('/dashboard');
+      router.refresh();
+    } catch {
+      setError('Une erreur est survenue. Veuillez réessayer.');
+    } finally {
+      setIsLoading(false);
     }
-
+  }
 
   return (
     <main className="flex min-h-screen bg-[#F6F7F8]">
@@ -103,9 +101,9 @@ export default function LoginPage() {
             </div>
 
             {error && (
-            <p role="alert" className="text-center text-sm text-red-700">
+              <p role="alert" className="text-center text-sm text-red-700">
                 {error}
-            </p>
+              </p>
             )}
             <button
               type="submit"
@@ -113,8 +111,7 @@ export default function LoginPage() {
               aria-busy={isLoading}
               className="mx-auto h-[50px] w-[88%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
             >
-                {isLoading ? 'Connexion en cours...' : 'Se connecter'}
-            
+              {isLoading ? 'Connexion en cours...' : 'Se connecter'}
             </button>
           </form>
 

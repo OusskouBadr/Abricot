@@ -1,16 +1,10 @@
-
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
     const { email, password } = await request.json();
 
-    if (
-      typeof email !== 'string' ||
-      typeof password !== 'string' ||
-      !email.trim() ||
-      !password
-    ) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       return NextResponse.json(
         { message: 'Veuillez renseigner tous les champs.' },
         { status: 400 },
@@ -46,10 +40,7 @@ export async function POST(request: Request) {
     const token = result.data?.token;
 
     if (!result.success || typeof token !== 'string' || !token) {
-      return NextResponse.json(
-        { message: 'Réponse invalide du serveur.' },
-        { status: 502 },
-      );
+      return NextResponse.json({ message: 'Réponse invalide du serveur.' }, { status: 502 });
     }
 
     // Création de la réponse sans exposer le JWT
