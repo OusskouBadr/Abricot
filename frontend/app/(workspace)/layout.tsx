@@ -1,7 +1,17 @@
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth';
+import LogoutButton from '@/components/layout/LogoutButton';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+export const instant = false;
 
-export default function WorkspaceLayout({ children }: { children: ReactNode }) {
+export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect('/login');
+  }
+
   return (
     <div className="min-h-screen md:flex">
       <nav
@@ -21,6 +31,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </li>
           <li>
             <Link href="/profile">Mon profil</Link>
+          </li>
+          <li>
+            <LogoutButton />
           </li>
         </ul>
       </nav>
