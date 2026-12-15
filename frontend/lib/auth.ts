@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers';
+import { authenticatedFetch } from '@/lib/api';
 
 export type User = {
   id: string;
@@ -7,21 +7,8 @@ export type User = {
 };
 
 export async function getCurrentUser(): Promise<User | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('abricot_token')?.value;
-
-  if (!token) {
-    return null;
-  }
-
   try {
-    const response = await fetch(`${process.env.API_URL}/auth/profile`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(10000),
-    });
+    const response = await authenticatedFetch('/auth/profile');
 
     if (!response.ok) {
       return null;

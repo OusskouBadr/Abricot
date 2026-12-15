@@ -1,11 +1,27 @@
+import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
+import { getCurrentUser } from '@/lib/auth';
+import ProfileForm from '@/components/profile/ProfileForm';
 import LogoutButton from '@/components/layout/LogoutButton';
 
-export default function ProfilePage() {
-  return (
-    <section className="rounded-lg border border-gray-200 bg-white p-8">
-      <h1 className="mb-6 text-xl font-medium text-[#202020]">Mon compte</h1>
+export const instant = false;
 
-      <LogoutButton />
-    </section>
+export default async function ProfilePage() {
+  await connection();
+
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect('/login');
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <ProfileForm user={user} />
+
+      <div>
+        <LogoutButton />
+      </div>
+    </div>
   );
 }
