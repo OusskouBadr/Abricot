@@ -1,11 +1,15 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
-import LogoutButton from '@/components/layout/LogoutButton';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import Footer from '@/components/layout/Footer';
+import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
+import { getCurrentUser } from '@/lib/auth';
+import Header from '@/components/layout/Header';
+
 export const instant = false;
 
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
+  await connection();
+
   const user = await getCurrentUser();
 
   if (!user) {
@@ -13,32 +17,14 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   }
 
   return (
-    <div className="min-h-screen md:flex">
-      <nav
-        aria-label="Navigation principale"
-        className="border-b p-6 md:w-64 md:border-r md:border-b-0"
-      >
-        <Link href="/dashboard" className="text-xl font-bold">
-          Abricot
-        </Link>
+    <div className="flex min-h-screen flex-col bg-[#F9FAFB] text-[#202020]">
+      <Header user={user} />
 
-        <ul className="mt-6 flex flex-col gap-4">
-          <li>
-            <Link href="/dashboard">Tableau de bord</Link>
-          </li>
-          <li>
-            <Link href="/projects">Mes projets</Link>
-          </li>
-          <li>
-            <Link href="/profile">Mon profil</Link>
-          </li>
-          <li>
-            <LogoutButton />
-          </li>
-        </ul>
-      </nav>
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 md:px-[7%] md:py-14">
+        {children}
+      </main>
 
-      <div className="min-w-0 flex-1 p-6">{children}</div>
+      <Footer />
     </div>
   );
 }

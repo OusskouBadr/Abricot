@@ -1,7 +1,11 @@
+import LogoutButton from '@/components/layout/LogoutButton';
+
 export default function ProfilePage() {
   return (
-    <main>
-      <h1>Mon profil</h1>
-    </main>
+    <section className="rounded-lg border border-gray-200 bg-white p-8">
+      <h1 className="mb-6 text-xl font-medium text-[#202020]">Mon compte</h1>
+
+      <LogoutButton />
+    </section>
   );
 }
