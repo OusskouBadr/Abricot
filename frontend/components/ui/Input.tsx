@@ -5,9 +5,18 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
   hint?: string;
+  compact?: boolean;
 };
 
-export default function Input({ id, label, error, hint, className = '', ...props }: InputProps) {
+export default function Input({
+  id,
+  label,
+  error,
+  hint,
+  compact = false,
+  className = '',
+  ...props
+}: InputProps) {
   const describedBy =
     [props['aria-describedby'], hint ? `${id}-hint` : undefined, error ? `${id}-error` : undefined]
       .filter(Boolean)
@@ -15,7 +24,10 @@ export default function Input({ id, label, error, hint, className = '', ...props
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium text-[#202020]">
+      <label
+        htmlFor={id}
+        className={`font-medium text-[#202020] ${compact ? 'text-xs' : 'text-sm'}`}
+      >
         {label}
       </label>
 
@@ -24,9 +36,9 @@ export default function Input({ id, label, error, hint, className = '', ...props
         id={id}
         aria-invalid={error ? true : props['aria-invalid']}
         aria-describedby={describedBy}
-        className={`h-[50px] w-full rounded-md border bg-white px-4 text-sm text-[#202020] placeholder:text-gray-500 read-only:bg-gray-50 focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-gray-100 ${
-          error ? 'border-red-600' : 'border-gray-300'
-        } ${className}`}
+        className={`w-full rounded-md border bg-white px-4 text-sm text-[#202020] placeholder:text-gray-500 read-only:bg-gray-50 focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-gray-100 ${
+          compact ? 'h-10' : 'h-[50px]'
+        } ${error ? 'border-red-600' : 'border-gray-300'} ${className}`}
       />
 
       {hint && (
