@@ -19,13 +19,16 @@ export default function Modal({
   size = 'default',
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
+  // Ouverture de la modale et placement du focus sur le titre.
   useEffect(() => {
     const dialog = dialogRef.current;
 
     if (dialog && !dialog.open) {
       dialog.showModal();
+      titleRef.current?.focus();
     }
   }, []);
 
@@ -79,8 +82,10 @@ export default function Modal({
 
       {/* Titre de la modale */}
       <h2
+        ref={titleRef}
         id={titleId}
-        className={`shrink-0 text-xl font-medium wrap-anywhere sm:text-2xl ${
+        tabIndex={-1}
+        className={`shrink-0 text-xl font-medium wrap-anywhere focus:outline-none sm:text-2xl ${
           size === 'ai' || size === 'ai-list' ? 'mb-10' : 'mb-7 sm:mb-[56px]'
         }`}
       >
