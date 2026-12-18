@@ -47,21 +47,21 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen bg-[#F6F7F8]">
+    <main className="flex min-h-dvh bg-[#F6F7F8]">
       {/* Partie gauche : formulaire de connexion */}
-      <section className="relative flex min-h-screen w-full flex-col items-center px-6 py-10 lg:w-[39%] lg:py-24">
+      <section className="relative flex min-h-dvh w-full flex-col items-center gap-8 px-6 py-8 sm:py-10 lg:w-[39%] lg:gap-0 lg:py-24">
         {/* Logo */}
         <Image
           src="/images/logo-abricot.svg"
           alt="Abricot"
           width={250}
           height={50}
-          className="h-auto w-[250px]"
+          className="h-auto w-[190px] sm:w-[220px] lg:w-[250px]"
         />
 
         {/* Formulaire */}
         <div className="flex w-full max-w-[280px] flex-1 flex-col justify-center">
-          <h1 className="mb-8 text-center text-[40px] font-semibold text-[#D45500]">Connexion</h1>
+          <h1 className="mb-8 text-center text-[32px] font-semibold text-[#D45500] sm:text-[40px]">Connexion</h1>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-7">
             <div className="flex flex-col gap-2">
@@ -82,7 +82,7 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-5 sm:gap-5">
               <label htmlFor="password" className="text-sm text-[#202020]">
                 Mot de passe
               </label>
@@ -109,7 +109,7 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading}
               aria-busy={isLoading}
-              className="mx-auto h-[50px] w-[88%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
+              className="mx-auto h-[50px] w-full sm:w-[88%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
             >
               {isLoading ? 'Connexion en cours...' : 'Se connecter'}
             </button>

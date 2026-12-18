@@ -94,8 +94,11 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <label htmlFor="password" className="text-sm text-[#202020]">
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-sm text-[#202020]"
+              >
                 Mot de passe
               </label>
 
@@ -103,19 +106,13 @@ export default function RegisterPage() {
                 id="password"
                 name="password"
                 type="password"
-                autoComplete="new-password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={isLoading}
                 required
-                minLength={8}
-                aria-describedby="password-hint"
-                className="h-[50px] w-full border border-gray-200 bg-white px-3 text-[#202020] focus-visible:outline-2 focus-visible:outline-[#D45500]"
+                className="block h-[50px] w-full border border-gray-200 bg-white px-3 text-[#202020] focus-visible:outline-2 focus-visible:outline-[#D45500]"
               />
-              <p id="password-hint" className="sr-only">
-                8 caractères minimum, dont une majuscule, une minuscule, un chiffre et un caractère
-                spécial parmi @$!%*?&.
-              </p>
             </div>
 
             {error && (
@@ -128,7 +125,7 @@ export default function RegisterPage() {
               type="submit"
               disabled={isLoading}
               aria-busy={isLoading}
-              className="mx-auto h-[50px] w-[77%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
+              className="mx-auto h-[50px] w-full sm:w-[77%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
             >
               {isLoading ? 'Inscription en cours...' : "S'inscrire"}
             </button>

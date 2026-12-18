@@ -11,18 +11,18 @@ type HeaderProps = {
 export default function Header({ user }: HeaderProps) {
   return (
     <header className="bg-white shadow-sm">
-      <div className="mx-auto flex min-h-24 max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-[7%]">
+      <div className="mx-auto flex min-h-24 max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 md:flex-nowrap md:px-[7%]">
         {/* Logo Abricot */}
         <Link
           href="/dashboard"
           aria-label="Abricot - Accueil"
-          className="relative block h-[30px] w-[146px] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
+          className="relative block h-[30px] w-[112px] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] sm:w-[146px]"
         >
           <Image
             src="/images/logo-abricot.svg"
             alt="Abricot"
             fill
-            sizes="(min-width: 768px) 146px, 112px"
+            sizes="(min-width: 640px) 146px, 112px"
             loading="eager"
             className="object-contain"
           />
@@ -31,7 +31,7 @@ export default function Header({ user }: HeaderProps) {
         {/* Navigation principale */}
         <nav
           aria-label="Navigation principale"
-          className="order-3 flex w-full flex-wrap items-center justify-center gap-4 md:order-none md:w-auto lg:gap-16"
+          className="order-3 grid w-full grid-cols-2 gap-2 md:order-none md:flex md:w-auto md:items-center md:justify-center md:gap-4 lg:gap-16"
         >
           <NavLink
             href="/dashboard"
