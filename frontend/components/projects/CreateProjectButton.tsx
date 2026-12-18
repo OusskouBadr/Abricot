@@ -65,23 +65,20 @@ export default function CreateProjectButton({ currentUserId }: { currentUserId?:
 
   return (
     <>
-      <Button
-        onClick={() => setIsOpen(true)}
-        className="w-[181px]"
-      >
+      <Button onClick={() => setIsOpen(true)} className="w-[181px]">
         + Créer un projet
       </Button>
 
       {isOpen && (
         <Modal title="Créer un projet" onClose={closeModal} isLoading={isLoading}>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             {error && (
               <p role="alert" className="text-sm text-red-700">
                 {error}
               </p>
             )}
 
-            <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-5">
+            <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-6">
               <Input
                 id="project-name"
                 label="Titre*"
@@ -116,7 +113,7 @@ export default function CreateProjectButton({ currentUserId }: { currentUserId?:
               isLoading={isLoading}
               loadingLabel="Création..."
               disabled={name.trim().length < 2 || !description.trim()}
-              className="mt-4 self-start"
+              className="mt-8 self-start"
             >
               Ajouter un projet
             </Button>

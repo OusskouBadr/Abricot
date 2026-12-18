@@ -160,8 +160,8 @@ export default function EditProjectButton({ project }: { project: Project }) {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-6">
                 <Input
                   id="edit-project-name"
                   label="Titre*"
@@ -196,7 +196,7 @@ export default function EditProjectButton({ project }: { project: Project }) {
                 isLoading={isLoading}
                 loadingLabel="Enregistrement..."
                 disabled={name.trim().length < 2 || !description.trim()}
-                className="mt-4 self-start"
+                className="mt-8 self-start"
               >
                 Enregistrer
               </Button>

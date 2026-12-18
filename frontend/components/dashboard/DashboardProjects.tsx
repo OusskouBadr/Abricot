@@ -17,12 +17,7 @@ type AssignedProject = {
 function getNextDeadline(tasks: DashboardTask[]) {
   return (
     tasks
-      .filter(
-        (task) =>
-          task.status !== 'DONE' &&
-          task.status !== 'CANCELLED' &&
-          task.dueDate,
-      )
+      .filter((task) => task.status !== 'DONE' && task.status !== 'CANCELLED' && task.dueDate)
       .map((task) => task.dueDate!)
       .sort()[0] || null
   );
@@ -36,9 +31,7 @@ function formatDate(date: string) {
   });
 }
 
-export default function DashboardProjects({
-  tasks,
-}: DashboardProjectsProps) {
+export default function DashboardProjects({ tasks }: DashboardProjectsProps) {
   const projects = new Map<string, AssignedProject>();
 
   // Regroupement des tâches assignées par projet.
@@ -58,11 +51,8 @@ export default function DashboardProjects({
   });
 
   // Classement des projets par échéance la plus urgente.
-  const sortedProjects = Array.from(projects.values()).sort(
-    (a, b) =>
-      (getNextDeadline(a.tasks) || '9999').localeCompare(
-        getNextDeadline(b.tasks) || '9999',
-      ),
+  const sortedProjects = Array.from(projects.values()).sort((a, b) =>
+    (getNextDeadline(a.tasks) || '9999').localeCompare(getNextDeadline(b.tasks) || '9999'),
   );
 
   return (
@@ -70,9 +60,7 @@ export default function DashboardProjects({
       <div className="mb-6 sm:mb-8">
         <h2 className="text-lg font-semibold">Mes projets</h2>
 
-        <p className="mt-1 text-sm text-gray-600">
-          Par ordre d’urgence
-        </p>
+        <p className="mt-1 text-sm text-gray-600">Par ordre d’urgence</p>
       </div>
 
       {sortedProjects.length === 0 ? (
@@ -83,9 +71,7 @@ export default function DashboardProjects({
         <div className="flex flex-col gap-4">
           {sortedProjects.map((project) => {
             const remainingTasks = project.tasks.filter(
-              (task) =>
-                task.status !== 'DONE' &&
-                task.status !== 'CANCELLED',
+              (task) => task.status !== 'DONE' && task.status !== 'CANCELLED',
             ).length;
 
             const nextDeadline = getNextDeadline(project.tasks);
@@ -97,16 +83,9 @@ export default function DashboardProjects({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <Image
-                      src="/icons/folder.svg"
-                      alt=""
-                      width={20}
-                      height={20}
-                    />
+                    <Image src="/icons/folder.svg" alt="" width={20} height={20} />
 
-                    <h3 className="font-semibold wrap-anywhere">
-                      {project.name}
-                    </h3>
+                    <h3 className="font-semibold wrap-anywhere">{project.name}</h3>
                   </div>
 
                   <p className="mt-2 text-sm wrap-anywhere text-gray-600">
@@ -122,7 +101,6 @@ export default function DashboardProjects({
                         height={16}
                         className="grayscale"
                       />
-
                       {project.tasks.length} tâche(s) assignée(s)
                     </span>
 
@@ -140,9 +118,7 @@ export default function DashboardProjects({
                           className="grayscale"
                         />
 
-                        <time dateTime={nextDeadline}>
-                          {formatDate(nextDeadline)}
-                        </time>
+                        <time dateTime={nextDeadline}>{formatDate(nextDeadline)}</time>
                       </span>
                     )}
                   </div>

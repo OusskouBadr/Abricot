@@ -6,7 +6,11 @@ import { useRouter } from 'next/navigation';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import Avatar from '@/components/ui/Avatar';
+import TaskStatusBadge from '@/components/tasks/TaskStatusBadge';
 import type { User } from '@/lib/auth';
+
+type GeneratedStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
 type GeneratedTask = {
   id: string;
@@ -14,6 +18,7 @@ type GeneratedTask = {
   description: string;
   dueDate: string;
   assigneeIds: string[];
+  status: GeneratedStatus;
 };
 
 type GenerateTasksButtonProps = {
@@ -21,33 +26,43 @@ type GenerateTasksButtonProps = {
   members: User[];
 };
 
-export default function GenerateTasksButton({
-  projectId,
-  members,
-}: GenerateTasksButtonProps) {
+const statuses: GeneratedStatus[] = ['TODO', 'IN_PROGRESS', 'DONE'];
+
+export default function GenerateTasksButton({ projectId, members }: GenerateTasksButtonProps) {
   const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [hasGenerated, setHasGenerated] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [tasks, setTasks] = useState<GeneratedTask[]>([]);
+
+  const [editingTask, setEditingTask] = useState<GeneratedTask | null>(null);
+
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState('');
   const [saveUncertain, setSaveUncertain] = useState(false);
+  const [error, setError] = useState('');
+
+  const [commonDueDate, setCommonDueDate] = useState('');
+  const [showDeadline, setShowDeadline] = useState(false);
 
   const isLoading = isGenerating || isSaving;
 
   function closeModal() {
     setIsOpen(false);
+    setHasGenerated(false);
     setPrompt('');
     setTasks([]);
-    setError('');
+    setEditingTask(null);
+    setCommonDueDate('');
+    setShowDeadline(false);
     setSaveUncertain(false);
+    setError('');
   }
 
-  // Génération des suggestions avec l'IA
+  // Génération de tâches avec l'IA
   async function generateTasks() {
-    if (!prompt.trim() || isLoading) return;
+    if (!prompt.trim() || isLoading || saveUncertain) return;
 
     setIsGenerating(true);
     setError('');
@@ -64,131 +79,162 @@ export default function GenerateTasksButton({
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || 'Impossible de générer les tâches.',
-        );
+        throw new Error(result.message || 'Impossible de générer les tâches.');
       }
 
-      const generatedTasks = result.data.tasks.map(
+      const generatedTasks: GeneratedTask[] = result.data.tasks.map(
         (task: { title: string; description: string }) => ({
           id: crypto.randomUUID(),
           title: task.title,
           description: task.description,
           dueDate: '',
           assigneeIds: [],
+          status: 'TODO',
         }),
       );
 
-      setTasks(generatedTasks);
+      setTasks((previous) => [...previous, ...generatedTasks]);
+
+      setHasGenerated(true);
+      setPrompt('');
+      setShowDeadline(false);
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : 'Une erreur est survenue.',
-      );
+      setError(error instanceof Error ? error.message : 'Une erreur est survenue.');
     } finally {
       setIsGenerating(false);
     }
   }
 
-  // Modification d'une suggestion
-  function updateTask(id: string, changes: Partial<GeneratedTask>) {
-    setTasks((previous) =>
-      previous.map((task) =>
-        task.id === id ? { ...task, ...changes } : task,
-      ),
-    );
-  }
-
   // Suppression d'une suggestion
   function removeTask(id: string) {
-    setTasks((previous) =>
-      previous.filter((task) => task.id !== id),
-    );
+    setTasks((previous) => previous.filter((task) => task.id !== id));
   }
 
-  // Ajout manuel d'une suggestion
-  function addTask() {
-    setTasks((previous) => [
-      ...previous,
-      {
-        id: crypto.randomUUID(),
-        title: '',
-        description: '',
-        dueDate: '',
-        assigneeIds: [],
-      },
-    ]);
+  // Ouverture de la modale de modification
+  function editTask(task: GeneratedTask) {
+    setEditingTask({
+      ...task,
+      assigneeIds: [...task.assigneeIds],
+    });
+
+    setError('');
   }
 
-  // Assignation des collaborateurs
-  function toggleAssignee(taskId: string, userId: string) {
-    setTasks((previous) =>
-      previous.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              assigneeIds: task.assigneeIds.includes(userId)
-                ? task.assigneeIds.filter((id) => id !== userId)
-                : [...task.assigneeIds, userId],
-            }
-          : task,
-      ),
-    );
+  function cancelEdit() {
+    setEditingTask(null);
+    setError('');
   }
 
-  // Vérification des champs obligatoires
-  const canSave =
-    tasks.length > 0 &&
-    tasks.every(
-      (task) =>
-        task.title.trim().length >= 2 &&
-        task.title.length <= 200 &&
-        task.description.trim().length > 0 &&
-        task.description.length <= 1000 &&
-        task.dueDate,
-    );
+  // Modification d'un champ de la tâche
+  function updateEditingTask(changes: Partial<GeneratedTask>) {
+    setEditingTask((previous) => (previous ? { ...previous, ...changes } : null));
+  }
 
-  // Enregistrement des tâches validées dans le projet
+  // Sélection des collaborateurs
+  function toggleAssignee(userId: string) {
+    setEditingTask((previous) => {
+      if (!previous) return null;
+
+      return {
+        ...previous,
+        assigneeIds: previous.assigneeIds.includes(userId)
+          ? previous.assigneeIds.filter((id) => id !== userId)
+          : [...previous.assigneeIds, userId],
+      };
+    });
+  }
+
+  // Validation locale d'une suggestion
+  function saveEditedTask() {
+    if (
+      !editingTask ||
+      editingTask.title.trim().length < 2 ||
+      editingTask.title.length > 200 ||
+      !editingTask.description.trim() ||
+      editingTask.description.length > 1000
+    ) {
+      setError('Veuillez compléter correctement la tâche.');
+      return;
+    }
+
+    setTasks((previous) => {
+      const exists = previous.some((task) => task.id === editingTask.id);
+
+      if (exists) {
+        return previous.map((task) => (task.id === editingTask.id ? editingTask : task));
+      }
+
+      return [...previous, editingTask];
+    });
+
+    setHasGenerated(true);
+    setEditingTask(null);
+    setError('');
+  }
+
+  // Enregistrement définitif dans le projet
   async function saveTasks() {
-    if (!canSave || isLoading || saveUncertain) return;
+    if (tasks.length === 0 || isLoading || saveUncertain) return;
+
+    setError('');
+
+    const invalidTask = tasks.find(
+      (task) =>
+        task.title.trim().length < 2 ||
+        task.title.length > 200 ||
+        !task.description.trim() ||
+        task.description.length > 1000,
+    );
+
+    if (invalidTask) {
+      editTask(invalidTask);
+      setError('Veuillez compléter correctement cette tâche.');
+      return;
+    }
+
+    if (tasks.some((task) => !task.dueDate) && !commonDueDate) {
+      setShowDeadline(true);
+      return;
+    }
 
     setIsSaving(true);
-    setError('');
+
+    const warnings: string[] = [];
 
     try {
       for (const task of tasks) {
-        const response = await fetch(
-          `/api/projects/${projectId}/tasks`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              title: task.title.trim(),
-              description: task.description.trim(),
-              dueDate: new Date(
-                `${task.dueDate}T00:00:00Z`,
-              ).toISOString(),
-              status: 'TODO',
-              assigneeIds: task.assigneeIds,
-            }),
+        const response = await fetch(`/api/projects/${projectId}/tasks`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
           },
-        );
+          body: JSON.stringify({
+            title: task.title.trim(),
+            description: task.description.trim(),
+            dueDate: new Date(`${task.dueDate || commonDueDate}T00:00:00Z`).toISOString(),
+            assigneeIds: task.assigneeIds,
+            status: task.status,
+          }),
+        });
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(
-            result.message || 'Impossible de créer une tâche.',
-          );
+          throw new Error(result.message || 'Impossible de créer une tâche.');
         }
 
-        // Retire les tâches déjà enregistrées des suggestions
-        setTasks((previous) =>
-          previous.filter((item) => item.id !== task.id),
-        );
+        // Évite de recréer une tâche déjà enregistrée.
+        setTasks((previous) => previous.filter((item) => item.id !== task.id));
+
+        if (result.warning) {
+          warnings.push(result.warning);
+        }
+      }
+
+      if (warnings.length > 0) {
+        setSaveUncertain(true);
+        setError('Les tâches ont été créées, mais certains statuts doivent être vérifiés.');
+        return;
       }
 
       closeModal();
@@ -196,13 +242,20 @@ export default function GenerateTasksButton({
       setSaveUncertain(true);
 
       setError(
-        `${error instanceof Error ? error.message : 'Erreur.'} Vérifiez les tâches du projet avant de réessayer.`,
+        `${error instanceof Error ? error.message : 'Erreur.'} Vérifiez les tâches enregistrées avant de réessayer.`,
       );
     } finally {
       router.refresh();
       setIsSaving(false);
     }
   }
+
+  const canEdit =
+    editingTask !== null &&
+    editingTask.title.trim().length >= 2 &&
+    editingTask.title.length <= 200 &&
+    editingTask.description.trim().length > 0 &&
+    editingTask.description.length <= 1000;
 
   return (
     <>
@@ -213,224 +266,312 @@ export default function GenerateTasksButton({
         aria-label="Générer des tâches avec l’intelligence artificielle"
         className="inline-flex h-[50px] w-[94px] shrink-0 cursor-pointer items-center justify-center gap-[10px] rounded-[10px] bg-[#D3590B] text-sm text-white transition-colors hover:bg-[#B84D09] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D3590B]"
       >
-        <Image
-          src="/icons/ai.svg"
-          alt=""
-          width={18}
-          height={18}
-        />
-
+        <Image src="/icons/ai.svg" alt="" width={18} height={18} />
         IA
       </button>
 
-      {isOpen && (
+      {/* Modale de génération et de suggestions */}
+      {isOpen && !editingTask && (
         <Modal
-          title="Générer des tâches avec l’IA"
+          key={hasGenerated ? 'ai-list' : 'ai-create'}
+          title={
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="text-2xl text-[#D3590B]">
+                ✦
+              </span>
+
+              {hasGenerated ? 'Vos tâches...' : 'Créer une tâche'}
+            </span>
+          }
           onClose={closeModal}
           isLoading={isLoading}
-          size={
-            tasks.length > 0 || saveUncertain
-              ? 'wide'
-              : 'default'
-          }
+          size={hasGenerated ? 'ai-list' : 'ai'}
         >
-          <div className="flex flex-col gap-5">
+          <div className="flex min-w-0 flex-1 flex-col">
+            {error && (
+              <p role="alert" className="mb-5 text-sm text-red-700">
+                {error}
+              </p>
+            )}
+
+            {isGenerating && (
+              <p role="status" className="my-8 text-center text-sm text-gray-600">
+                Génération des tâches en cours...
+              </p>
+            )}
+
+            {/* Cartes des suggestions */}
+            {hasGenerated && (
+              <>
+                <div className="flex flex-col gap-6">
+                  {tasks.map((task) => (
+                    <article
+                      key={task.id}
+                      className="flex min-h-[144px] flex-col justify-center rounded-lg border border-gray-200 bg-white px-5 py-5 sm:px-9 sm:py-6"
+                    >
+                      <h3 className="text-base font-semibold wrap-anywhere">{task.title}</h3>
+
+                      <p className="mt-2 text-sm wrap-anywhere text-gray-600">{task.description}</p>
+
+                      {task.dueDate && (
+                        <p className="mt-2 text-xs text-gray-600">
+                          Échéance :{' '}
+                          {new Date(`${task.dueDate}T00:00:00Z`).toLocaleDateString('fr-FR', {
+                            day: 'numeric',
+                            month: 'long',
+                            timeZone: 'UTC',
+                          })}
+                        </p>
+                      )}
+
+                      {/* Actions de la carte */}
+                      <div className="mt-6 flex items-center gap-3 text-xs text-gray-600">
+                        <button
+                          type="button"
+                          disabled={isLoading || saveUncertain}
+                          onClick={() => removeTask(task.id)}
+                          className="flex cursor-pointer items-center gap-1.5 rounded hover:text-red-700 focus-visible:outline-2"
+                        >
+                          <span aria-hidden="true">🗑︎</span>
+                          Supprimer
+                        </button>
+
+                        <span aria-hidden="true" className="text-gray-300">
+                          |
+                        </span>
+
+                        <button
+                          type="button"
+                          disabled={isLoading || saveUncertain}
+                          onClick={() => editTask(task)}
+                          className="flex cursor-pointer items-center gap-1.5 rounded hover:text-[#D3590B] focus-visible:outline-2"
+                        >
+                          <span aria-hidden="true">✎</span>
+                          Modifier
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                {tasks.length === 0 && !saveUncertain && (
+                  <p className="py-8 text-center text-sm text-gray-600">Aucune suggestion.</p>
+                )}
+
+                {/* Échéance commune */}
+                {showDeadline && tasks.some((task) => !task.dueDate) && (
+                  <div className="mt-5">
+                    <Input
+                      id="ai-common-deadline"
+                      label="Échéance des tâches sans date"
+                      type="date"
+                      value={commonDueDate}
+                      onChange={(event) => setCommonDueDate(event.target.value)}
+                      disabled={isLoading}
+                      required
+                      compact
+                    />
+                  </div>
+                )}
+
+                {/* Ajout définitif au projet */}
+                <Button
+                  onClick={saveTasks}
+                  isLoading={isSaving}
+                  loadingLabel="Enregistrement..."
+                  disabled={
+                    tasks.length === 0 ||
+                    saveUncertain ||
+                    (showDeadline && tasks.some((task) => !task.dueDate) && !commonDueDate)
+                  }
+                  className="mt-6 self-center"
+                >
+                  + Ajouter les tâches
+                </Button>
+              </>
+            )}
+
+            {/* Champ de prompt */}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                generateTasks();
+              }}
+              className={
+                hasGenerated
+                  ? '-mx-4 mt-6 border-t border-gray-100 px-4 pt-6 sm:-mx-[73px] sm:px-[73px]'
+                  : 'mt-auto'
+              }
+            >
+              <div className="flex min-h-[56px] items-center gap-2 rounded-[10px] bg-[#F6F7F8] py-1 pr-1 pl-5 focus-within:ring-2 focus-within:ring-[#D3590B]">
+                <textarea
+                  id="ai-prompt"
+                  aria-label="Décrivez les tâches que vous souhaitez ajouter"
+                  placeholder="Décrivez les tâches que vous souhaitez ajouter..."
+                  value={prompt}
+                  onChange={(event) => setPrompt(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === 'Enter' &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing
+                    ) {
+                      event.preventDefault();
+
+                      if (!event.repeat) {
+                        event.currentTarget.form?.requestSubmit();
+                      }
+                    }
+                  }}
+                  maxLength={2000}
+                  rows={2}
+                  disabled={isLoading || saveUncertain}
+                  className="min-w-0 flex-1 resize-none bg-transparent py-2 text-xs text-[#202020] outline-none placeholder:text-gray-600"
+                />
+
+                <button
+                  type="submit"
+                  aria-label="Générer les tâches"
+                  disabled={!prompt.trim() || isLoading || saveUncertain}
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#D3590B] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D3590B]">
+                    <Image src="/icons/ai.svg" alt="" width={10} height={10} />
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modale dédiée à la modification */}
+      {isOpen && editingTask && (
+        <Modal title="Modifier" onClose={cancelEdit}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveEditedTask();
+            }}
+            className="flex flex-col gap-5"
+          >
             {error && (
               <p role="alert" className="text-sm text-red-700">
                 {error}
               </p>
             )}
 
-            {/* Saisie du prompt */}
-            {tasks.length === 0 && !saveUncertain ? (
-              <>
-                <div className="flex flex-col gap-2">
-                  <label
-                    htmlFor="ai-prompt"
-                    className="text-sm font-medium"
-                  >
-                    Décrivez les tâches à réaliser
-                  </label>
+            <Input
+              id="ai-edit-title"
+              label="Titre"
+              value={editingTask.title}
+              onChange={(event) =>
+                updateEditingTask({
+                  title: event.target.value,
+                })
+              }
+              minLength={2}
+              maxLength={200}
+              required
+              compact
+            />
 
-                  <textarea
-                    id="ai-prompt"
-                    value={prompt}
-                    onChange={(event) =>
-                      setPrompt(event.target.value)
-                    }
-                    placeholder="Exemple : développer une page de connexion avec authentification JWT..."
-                    maxLength={2000}
-                    disabled={isLoading}
-                    rows={6}
-                    className="w-full resize-y rounded-md border border-gray-300 bg-white p-3 text-sm focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:bg-gray-100"
-                  />
-                </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="ai-edit-description" className="text-xs font-medium">
+                Description
+              </label>
 
-                <Button
-                  compact
-                  onClick={generateTasks}
-                  isLoading={isGenerating}
-                  loadingLabel="Génération en cours..."
-                  disabled={!prompt.trim()}
-                >
-                  Générer les tâches
-                </Button>
-              </>
-            ) : (
-              <>
-                <p role="status" className="text-sm text-gray-600">
-                  Vérifiez et complétez les tâches avant de les
-                  ajouter au projet.
-                </p>
+              <textarea
+                id="ai-edit-description"
+                value={editingTask.description}
+                onChange={(event) =>
+                  updateEditingTask({
+                    description: event.target.value,
+                  })
+                }
+                maxLength={1000}
+                rows={3}
+                required
+                className="w-full resize-y rounded-md border border-gray-300 p-3 text-sm focus-visible:outline-2 focus-visible:outline-[#D45500]"
+              />
+            </div>
 
-                {/* Suggestions modifiables */}
-                <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
-                  {tasks.map((task, index) => (
-                    <fieldset
-                      key={task.id}
-                      disabled={isLoading || saveUncertain}
-                      className="flex min-w-0 flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 sm:p-5"
+            <Input
+              id="ai-edit-deadline"
+              label="Échéance"
+              type="date"
+              value={editingTask.dueDate}
+              onChange={(event) =>
+                updateEditingTask({
+                  dueDate: event.target.value,
+                })
+              }
+              compact
+            />
+
+            {/* Collaborateurs */}
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-medium">Assigné à :</p>
+
+              <details className="rounded-[4px] border border-gray-300">
+                <summary className="flex min-h-[50px] cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs text-[#6B7280] focus-visible:outline-2 focus-visible:outline-[#D45500] [&::-webkit-details-marker]:hidden">
+                  {editingTask.assigneeIds.length > 0
+                    ? `${editingTask.assigneeIds.length} collaborateur(s)`
+                    : 'Choisir les collaborateurs'}
+
+                  <span aria-hidden="true" className="mr-1 h-2 w-2 rotate-45 border-r border-b" />
+                </summary>
+
+                <div className="max-h-44 overflow-y-auto border-t border-gray-200 p-3">
+                  {members.map((user) => (
+                    <label
+                      key={user.id}
+                      className="flex cursor-pointer items-center gap-3 rounded-md p-2 text-xs hover:bg-gray-100"
                     >
-                      <legend className="px-1 text-sm font-semibold">
-                        Tâche {index + 1}
-                      </legend>
-
-                      {/* Suppression de la suggestion */}
-                      <button
-                        type="button"
-                        onClick={() => removeTask(task.id)}
-                        aria-label={`Supprimer la suggestion ${index + 1}`}
-                        className="cursor-pointer self-end rounded text-xs text-red-700 hover:underline focus-visible:outline-2"
-                      >
-                        Supprimer
-                      </button>
-
-                      {/* Titre */}
-                      <Input
-                        id={`ai-title-${task.id}`}
-                        label="Titre*"
-                        value={task.title}
-                        onChange={(event) =>
-                          updateTask(task.id, {
-                            title: event.target.value,
-                          })
-                        }
-                        maxLength={200}
-                        minLength={2}
-                        required
-                        compact
+                      <input
+                        type="checkbox"
+                        checked={editingTask.assigneeIds.includes(user.id)}
+                        onChange={() => toggleAssignee(user.id)}
+                        className="accent-[#D3590B]"
                       />
 
-                      {/* Description */}
-                      <div className="flex flex-col gap-2">
-                        <label
-                          htmlFor={`ai-description-${task.id}`}
-                          className="text-xs font-medium"
-                        >
-                          Description*
-                        </label>
+                      <Avatar name={user.name} email={user.email} size="small" variant="gray" />
 
-                        <textarea
-                          id={`ai-description-${task.id}`}
-                          value={task.description}
-                          onChange={(event) =>
-                            updateTask(task.id, {
-                              description: event.target.value,
-                            })
-                          }
-                          maxLength={1000}
-                          required
-                          rows={3}
-                          className="min-h-24 w-full resize-y rounded-md border border-gray-300 p-3 text-sm focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:bg-gray-100"
-                        />
-                      </div>
-
-                      {/* Échéance */}
-                      <Input
-                        id={`ai-date-${task.id}`}
-                        label="Échéance*"
-                        type="date"
-                        value={task.dueDate}
-                        onChange={(event) =>
-                          updateTask(task.id, {
-                            dueDate: event.target.value,
-                          })
-                        }
-                        required
-                        compact
-                      />
-
-                      {/* Sélection des collaborateurs */}
-                      <fieldset className="min-w-0">
-                        <legend className="mb-2 text-xs font-medium">
-                          Assigné à :
-                        </legend>
-
-                        <details className="rounded-md border border-gray-300">
-                          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 text-xs text-gray-600 focus-visible:outline-2 focus-visible:outline-[#D45500] [&::-webkit-details-marker]:hidden">
-                            {task.assigneeIds.length > 0
-                              ? `${task.assigneeIds.length} collaborateur(s)`
-                              : 'Choisir les collaborateurs'}
-
-                            <span
-                              aria-hidden="true"
-                              className="mr-1 h-2 w-2 shrink-0 rotate-45 border-r border-b border-[#1F1F1F]"
-                            />
-                          </summary>
-
-                          <div className="max-h-44 overflow-y-auto border-t border-gray-200 p-2">
-                            {members.map((user) => (
-                              <label
-                                key={user.id}
-                                className="flex cursor-pointer items-center gap-3 rounded-md p-2 text-xs hover:bg-gray-100"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={task.assigneeIds.includes(
-                                    user.id,
-                                  )}
-                                  onChange={() =>
-                                    toggleAssignee(task.id, user.id)
-                                  }
-                                  className="accent-[#D45500]"
-                                />
-
-                                <span className="wrap-anywhere">
-                                  {user.name || user.email}
-                                </span>
-                              </label>
-                            ))}
-                          </div>
-                        </details>
-                      </fieldset>
-                    </fieldset>
+                      {user.name || user.email}
+                    </label>
                   ))}
                 </div>
+              </details>
+            </div>
 
-                {/* Actions de la modale */}
-                <div className="flex flex-col gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-between">
-                  <Button
-                    compact
-                    variant="secondary"
-                    onClick={addTask}
-                    disabled={isLoading || saveUncertain}
-                  >
-                    + Ajouter une tâche
-                  </Button>
+            {/* Statut */}
+            <fieldset>
+              <legend className="mb-3 text-xs font-medium">Statut :</legend>
 
-                  <Button
-                    compact
-                    onClick={saveTasks}
-                    isLoading={isSaving}
-                    loadingLabel="Enregistrement..."
-                    disabled={!canSave || saveUncertain}
-                  >
-                    Enregistrer les tâches ({tasks.length})
-                  </Button>
-                </div>
-              </>
-            )}
-          </div>
+              <div className="flex flex-wrap gap-2">
+                {statuses.map((status) => (
+                  <label key={status} className="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="ai-task-status"
+                      value={status}
+                      checked={editingTask.status === status}
+                      onChange={() => updateEditingTask({ status })}
+                      className="peer sr-only"
+                    />
+
+                    <span className="inline-flex rounded-full peer-checked:ring-1 peer-checked:ring-gray-700 peer-focus-visible:ring-2 peer-focus-visible:ring-[#D45500]">
+                      <TaskStatusBadge status={status} />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <Button type="submit" disabled={!canEdit} className="mt-8 w-[242px] self-start">
+              Enregistrer
+            </Button>
+          </form>
         </Modal>
       )}
     </>

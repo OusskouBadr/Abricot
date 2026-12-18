@@ -24,10 +24,7 @@ export default function Input({
 
   return (
     <div className="flex flex-col gap-2">
-      <label
-        htmlFor={id}
-        className={`font-medium text-[#202020] ${compact ? 'text-xs' : 'text-sm'}`}
-      >
+      <label htmlFor={id} className="text-sm font-normal text-[#1F1F1F]">
         {label}
       </label>
 
@@ -36,13 +33,13 @@ export default function Input({
         id={id}
         aria-invalid={error ? true : props['aria-invalid']}
         aria-describedby={describedBy}
-        className={`w-full max-w-full min-w-0 rounded-md border bg-white px-4 text-sm text-[#202020] placeholder:text-gray-500 read-only:bg-gray-50 focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-gray-100 ${
-          compact ? 'h-10' : 'h-[50px]'
+        className={`h-[50px] w-full max-w-full min-w-0 rounded-[4px] border bg-white px-4 text-[#1F1F1F] placeholder:text-[#6B7280] read-only:bg-gray-50 focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-gray-100 ${
+          compact ? 'text-xs' : 'text-sm'
         } ${error ? 'border-red-600' : 'border-gray-300'} ${className}`}
       />
 
       {hint && (
-        <p id={`${id}-hint`} className="text-xs text-gray-600">
+        <p id={`${id}-hint`} className="text-xs text-[#6B7280]">
           {hint}
         </p>
       )}

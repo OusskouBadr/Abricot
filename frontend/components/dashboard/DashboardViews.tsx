@@ -35,10 +35,7 @@ const kanbanColumns = [
   { status: 'DONE', label: 'Terminées' },
 ] as const;
 
-export default function DashboardViews({
-  tasks,
-  currentMonth,
-}: DashboardViewsProps) {
+export default function DashboardViews({ tasks, currentMonth }: DashboardViewsProps) {
   const [view, setView] = useState<'list' | 'kanban' | 'projects'>('list');
   const [search, setSearch] = useState('');
 
@@ -52,9 +49,7 @@ export default function DashboardViews({
   );
 
   // Le Kanban affiche les tâches du mois courant.
-  const monthlyTasks = tasks.filter((task) =>
-    task.dueDate?.startsWith(currentMonth),
-  );
+  const monthlyTasks = tasks.filter((task) => task.dueDate?.startsWith(currentMonth));
 
   return (
     <div className="min-w-0">
@@ -67,19 +62,11 @@ export default function DashboardViews({
             onClick={() => setView(item.id)}
             aria-pressed={view === item.id}
             className={`flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md px-2 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] sm:px-4 ${
-              view === item.id
-                ? 'bg-[#FFE8D9]'
-                : 'bg-white hover:bg-[#FFF4EB]'
+              view === item.id ? 'bg-[#FFE8D9]' : 'bg-white hover:bg-[#FFF4EB]'
             }`}
           >
             <span className="relative h-4 w-4 shrink-0">
-              <Image
-                src={item.icon}
-                alt=""
-                fill
-                sizes="16px"
-                className="object-contain"
-              />
+              <Image src={item.icon} alt="" fill sizes="16px" className="object-contain" />
             </span>
 
             {item.label}
@@ -92,13 +79,9 @@ export default function DashboardViews({
         <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-3 sm:p-5 lg:p-8">
           <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-semibold">
-                Mes tâches assignées
-              </h2>
+              <h2 className="text-lg font-semibold">Mes tâches assignées</h2>
 
-              <p className="mt-1 text-sm text-gray-600">
-                Par ordre de priorité
-              </p>
+              <p className="mt-1 text-sm text-gray-600">Par ordre de priorité</p>
             </div>
 
             {/* Recherche */}
@@ -134,10 +117,7 @@ export default function DashboardViews({
           ) : (
             <div className="flex flex-col gap-4">
               {filteredTasks.map((task) => (
-                <DashboardTaskCard
-                  key={task.id}
-                  task={task}
-                />
+                <DashboardTaskCard key={task.id} task={task} />
               ))}
             </div>
           )}
@@ -152,9 +132,7 @@ export default function DashboardViews({
           className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3 lg:gap-6"
         >
           {kanbanColumns.map((column) => {
-            const columnTasks = monthlyTasks.filter(
-              (task) => task.status === column.status,
-            );
+            const columnTasks = monthlyTasks.filter((task) => task.status === column.status);
 
             return (
               <div
@@ -163,9 +141,7 @@ export default function DashboardViews({
               >
                 {/* En-tête de la colonne */}
                 <div className="mb-6 flex items-center gap-3 lg:mb-8">
-                  <h2 className="font-semibold">
-                    {column.label}
-                  </h2>
+                  <h2 className="font-semibold">{column.label}</h2>
 
                   <span className="rounded-full bg-gray-200 px-3 py-1 text-xs text-gray-600">
                     {columnTasks.length}
@@ -175,16 +151,10 @@ export default function DashboardViews({
                 {/* Tâches de la colonne */}
                 <div className="flex flex-col gap-4">
                   {columnTasks.length === 0 ? (
-                    <p className="py-10 text-center text-sm text-gray-500">
-                      Aucune tâche
-                    </p>
+                    <p className="py-10 text-center text-sm text-gray-500">Aucune tâche</p>
                   ) : (
                     columnTasks.map((task) => (
-                      <DashboardTaskCard
-                        key={task.id}
-                        task={task}
-                        compact
-                      />
+                      <DashboardTaskCard key={task.id} task={task} compact />
                     ))
                   )}
                 </div>

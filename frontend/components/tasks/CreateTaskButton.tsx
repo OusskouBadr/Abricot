@@ -15,9 +15,7 @@ export default function CreateTaskButton({ projectId, members }: CreateTaskButto
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>
-        Créer une tâche
-      </Button>
+      <Button onClick={() => setIsOpen(true)}>Créer une tâche</Button>
 
       {isOpen && (
         <TaskFormModal projectId={projectId} members={members} onClose={() => setIsOpen(false)} />

@@ -5,17 +5,12 @@ type GeneratedTask = {
   description: string;
 };
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   try {
     // Vérification des droits d'accès au projet
-    const projectResponse = await authenticatedFetch(
-      `/projects/${encodeURIComponent(id)}`,
-    );
+    const projectResponse = await authenticatedFetch(`/projects/${encodeURIComponent(id)}`);
 
     if (!projectResponse.ok) {
       return Response.json(
@@ -67,20 +62,18 @@ export async function POST(
     }
 
     // Génération des suggestions avec Groq
-    const response = await fetch(
-      'https://api.groq.com/openai/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'openai/gpt-oss-20b',
-          messages: [
-            {
-              role: 'system',
-              content: `
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-20b',
+        messages: [
+          {
+            role: 'system',
+            content: `
                 Tu es un assistant de gestion de projet.
                 Génère entre 3 et 5 tâches pertinentes en français
                 à partir de la demande de l'utilisateur.
@@ -92,43 +85,42 @@ export async function POST(
                 Le titre doit contenir au maximum 200 caractères.
                 La description doit contenir au maximum 1000 caractères.
               `,
-            },
-            {
-              role: 'user',
-              content: prompt.trim(),
-            },
-          ],
-          response_format: {
-            type: 'json_schema',
-            json_schema: {
-              name: 'generated_tasks',
-              strict: true,
-              schema: {
-                type: 'object',
-                properties: {
-                  tasks: {
-                    type: 'array',
-                    items: {
-                      type: 'object',
-                      properties: {
-                        title: { type: 'string' },
-                        description: { type: 'string' },
-                      },
-                      required: ['title', 'description'],
-                      additionalProperties: false,
+          },
+          {
+            role: 'user',
+            content: prompt.trim(),
+          },
+        ],
+        response_format: {
+          type: 'json_schema',
+          json_schema: {
+            name: 'generated_tasks',
+            strict: true,
+            schema: {
+              type: 'object',
+              properties: {
+                tasks: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      title: { type: 'string' },
+                      description: { type: 'string' },
                     },
+                    required: ['title', 'description'],
+                    additionalProperties: false,
                   },
                 },
-                required: ['tasks'],
-                additionalProperties: false,
               },
+              required: ['tasks'],
+              additionalProperties: false,
             },
           },
-        }),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(30000),
-      },
-    );
+        },
+      }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(30000),
+    });
 
     if (!response.ok) {
       return Response.json(

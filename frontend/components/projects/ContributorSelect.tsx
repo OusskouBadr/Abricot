@@ -55,7 +55,7 @@ export default function ContributorSelect({
       <p className="text-xs font-medium">Contributeurs</p>
 
       <details className="rounded-md border border-gray-300">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-3 text-xs text-gray-600 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-[50px] cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs text-[#6B7280] focus-visible:outline-2 focus-visible:outline-[#D45500] [&::-webkit-details-marker]:hidden">
           {selected.length > 0
             ? `${selected.length} collaborateur${selected.length > 1 ? 's' : ''}`
             : 'Choisir un ou plusieurs collaborateurs'}

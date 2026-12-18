@@ -92,17 +92,11 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
 
             <p className="mt-2 text-sm text-gray-600">{project.description}</p>
           </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <CreateTaskButton
-            projectId={project.id}
-            members={projectMembers}
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <CreateTaskButton projectId={project.id} members={projectMembers} />
 
-          <GenerateTasksButton
-            projectId={project.id}
-            members={projectMembers}
-          />
-        </div>
+            <GenerateTasksButton projectId={project.id} members={projectMembers} />
+          </div>
         </div>
       </div>
 

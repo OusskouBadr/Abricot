@@ -97,7 +97,7 @@ export default function TaskFormModal({ projectId, members, task, onClose }: Tas
   return (
     <Modal title={task ? 'Modifier' : 'Créer une tâche'} onClose={onClose} isLoading={isLoading}>
       {warning ? (
-        <div className="flex flex-col gap-5">
+        <div className="6 flex flex-col">
           <p role="status" className="text-sm text-[#92400E]">
             {warning}
           </p>
@@ -107,14 +107,14 @@ export default function TaskFormModal({ projectId, members, task, onClose }: Tas
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           {error && (
             <p role="alert" className="text-sm text-red-700">
               {error}
             </p>
           )}
 
-          <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-5">
+          <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-6">
             <Input
               id="task-title"
               label="Titre*"
@@ -150,8 +150,8 @@ export default function TaskFormModal({ projectId, members, task, onClose }: Tas
             <div className="flex flex-col gap-2">
               <p className="text-xs font-medium">Assigné à :</p>
 
-              <details className="rounded-md border border-gray-300">
-                <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-3 text-xs text-gray-600 [&::-webkit-details-marker]:hidden">
+              <details className="rounded-[4px] border border-gray-300">
+                <summary className="flex min-h-[50px] cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs text-[#6B7280] focus-visible:outline-2 focus-visible:outline-[#D45500] [&::-webkit-details-marker]:hidden">
                   {assigneeIds.length > 0
                     ? `${assigneeIds.length} collaborateur${assigneeIds.length > 1 ? 's' : ''}`
                     : 'Choisir un ou plusieurs collaborateurs'}
@@ -215,7 +215,7 @@ export default function TaskFormModal({ projectId, members, task, onClose }: Tas
             isLoading={isLoading}
             loadingLabel="Enregistrement..."
             disabled={title.trim().length < 2 || !description.trim() || !dueDate}
-            className="mt-4 self-start"
+            className={`mt-8 self-start ${task ? 'w-[242px]' : 'w-[181px]'}`}
           >
             {task ? 'Enregistrer' : '+ Ajouter une tâche'}
           </Button>

@@ -20,8 +20,7 @@ export default function Button({
 }: ButtonProps) {
   const variants = {
     primary: 'bg-[#1F1F1F] text-white hover:bg-[#383838]',
-    secondary:
-      'border border-[#B54B00] bg-white text-[#B54B00] hover:bg-[#FFE8D9]',
+    secondary: 'border border-[#B54B00] bg-white text-[#B54B00] hover:bg-[#FFE8D9]',
   };
 
   return (
