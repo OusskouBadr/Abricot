@@ -19,64 +19,48 @@ function formatDate(date: string) {
 function CardIcon({ src }: { src: string }) {
   return (
     <span className="relative h-4 w-4 shrink-0">
-      <Image
-        src={src}
-        alt=""
-        fill
-        sizes="16px"
-        className="object-contain grayscale"
-      />
+      <Image src={src} alt="" fill sizes="16px" className="object-contain grayscale" />
     </span>
   );
 }
 
-export default function DashboardTaskCard({
-  task,
-  compact = false,
-}: DashboardTaskCardProps) {
+export default function DashboardTaskCard({ task, compact = false }: DashboardTaskCardProps) {
   return (
     <article
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-start rounded-lg border border-gray-200 bg-white ${
-        compact ? 'gap-x-3 gap-y-2 px-7 py-5' : 'gap-4 p-6'
+      className={`grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start rounded-lg border border-gray-200 bg-white ${
+        compact ? 'gap-x-3 gap-y-2 p-4 xl:px-7 xl:py-5' : 'gap-x-4 gap-y-2 p-4 sm:p-6'
       }`}
     >
-      <div className="min-w-0">
-        <h3 className="font-semibold">{task.title}</h3>
-
-        {!compact && (
-          <p className="mt-1 text-sm text-gray-600">
-            {task.description}
-          </p>
-        )}
-      </div>
+      <h3 className="min-w-0 font-semibold wrap-anywhere">{task.title}</h3>
 
       <div className="justify-self-end whitespace-nowrap">
         <TaskStatusBadge status={task.status} />
       </div>
 
-      {compact && (
-        <p className="col-span-2 text-sm text-gray-600">
-          {task.description}
-        </p>
-      )}
+      <p
+        className={`col-span-2 text-sm wrap-anywhere text-gray-600 ${
+          compact ? '' : 'sm:col-span-1'
+        }`}
+      >
+        {task.description}
+      </p>
 
       {/* Informations de la tâche */}
       <div
         className={`flex min-w-0 flex-wrap items-center gap-2 text-xs text-gray-500 ${
-          compact ? 'col-span-2 mt-4' : 'self-center'
+          compact
+            ? 'col-span-2 mt-4'
+            : 'col-span-2 mt-2 sm:col-span-1 sm:col-start-1 sm:self-center'
         }`}
       >
         <span
-          className={`flex min-w-0 items-center gap-1 ${
+          className={`flex max-w-full min-w-0 items-center gap-1 ${
             compact ? 'min-w-[80px] flex-1' : ''
           }`}
         >
           <CardIcon src="/icons/folder.svg" />
 
-          <span
-            title={task.project.name}
-            className={compact ? 'truncate' : ''}
-          >
+          <span title={task.project.name} className={compact ? 'truncate' : 'wrap-anywhere'}>
             {task.project.name}
           </span>
         </span>
@@ -85,9 +69,7 @@ export default function DashboardTaskCard({
           <CardIcon src="/icons/calendar.svg" />
 
           {task.dueDate ? (
-            <time dateTime={task.dueDate}>
-              {formatDate(task.dueDate)}
-            </time>
+            <time dateTime={task.dueDate}>{formatDate(task.dueDate)}</time>
           ) : (
             'Sans échéance'
           )}
@@ -107,8 +89,8 @@ export default function DashboardTaskCard({
         aria-label={`Voir la tâche ${task.title}`}
         className={`min-w-[100px] rounded-lg bg-[#202020] px-8 py-3 text-center text-sm text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D45500] ${
           compact
-            ? 'col-span-2 mt-4 justify-self-start'
-            : 'justify-self-end'
+            ? 'col-span-2 mt-4 justify-self-stretch sm:justify-self-start'
+            : 'col-span-2 mt-2 justify-self-stretch sm:col-span-1 sm:col-start-2 sm:justify-self-end'
         }`}
       >
         Voir

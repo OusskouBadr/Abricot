@@ -24,13 +24,9 @@ export default function NotFound() {
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-        <p className="text-7xl font-bold text-[#D3590B] sm:text-9xl">
-          404
-        </p>
+        <p className="text-7xl font-bold text-[#D3590B] sm:text-9xl">404</p>
 
-        <h1 className="mt-6 text-2xl font-semibold sm:text-3xl">
-          Page introuvable
-        </h1>
+        <h1 className="mt-6 text-2xl font-semibold sm:text-3xl">Page introuvable</h1>
 
         <p className="mt-4 max-w-md text-sm text-gray-600 sm:text-base">
           La page que vous recherchez est introuvable ou a été supprimée.

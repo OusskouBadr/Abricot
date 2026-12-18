@@ -21,9 +21,7 @@ export async function getAssignedTasks(): Promise<DashboardTask[]> {
   const result = await response.json();
 
   if (!response.ok || !result.success) {
-    throw new Error(
-      result.message || 'Impossible de récupérer les tâches assignées.',
-    );
+    throw new Error(result.message || 'Impossible de récupérer les tâches assignées.');
   }
 
   const tasks: DashboardTask[] = result.data.tasks;

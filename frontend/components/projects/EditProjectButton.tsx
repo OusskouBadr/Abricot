@@ -161,7 +161,7 @@ export default function EditProjectButton({ project }: { project: Project }) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <fieldset disabled={isLoading} className="flex flex-col gap-5">
+              <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-5">
                 <Input
                   id="edit-project-name"
                   label="Titre*"

@@ -21,7 +21,7 @@ export default function RegisterPage() {
 
     setError('');
 
-    // Validation conforme aux règles du backend
+    // Validation conforme aux règles du backend.
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
     if (!passwordRegex.test(password)) {
@@ -59,23 +59,25 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen bg-[#F6F7F8]">
+    <main className="flex min-h-dvh bg-[#F6F7F8]">
       {/* Partie gauche : formulaire d'inscription */}
-      <section className="relative flex min-h-screen w-full flex-col items-center px-6 py-10 lg:w-[39%] lg:py-24">
+      <section className="relative flex min-h-dvh w-full flex-col items-center gap-8 px-6 py-8 sm:py-10 lg:w-[39%] lg:gap-0 lg:py-24">
         {/* Logo */}
         <Image
           src="/images/logo-abricot.svg"
           alt="Abricot"
           width={250}
           height={50}
-          className="h-auto w-[250px]"
+          className="h-auto w-[190px] sm:w-[220px] lg:w-[250px]"
         />
 
         {/* Formulaire */}
         <div className="flex w-full max-w-[280px] flex-1 flex-col justify-center">
-          <h1 className="mb-8 text-center text-[40px] font-semibold text-[#D45500]">Inscription</h1>
+          <h1 className="mb-8 text-center text-[32px] font-semibold text-[#D45500] sm:text-[40px]">
+            Inscription
+          </h1>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-7">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5 sm:gap-7">
             <div className="flex flex-col gap-2">
               <label htmlFor="email" className="text-sm text-[#202020]">
                 Email
@@ -94,11 +96,8 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm text-[#202020]"
-              >
+            <div className="flex flex-col gap-2">
+              <label htmlFor="password" className="text-sm text-[#202020]">
                 Mot de passe
               </label>
 
@@ -106,13 +105,20 @@ export default function RegisterPage() {
                 id="password"
                 name="password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 disabled={isLoading}
                 required
-                className="block h-[50px] w-full border border-gray-200 bg-white px-3 text-[#202020] focus-visible:outline-2 focus-visible:outline-[#D45500]"
+                minLength={8}
+                aria-describedby="password-hint"
+                className="h-[50px] w-full border border-gray-200 bg-white px-3 text-[#202020] focus-visible:outline-2 focus-visible:outline-[#D45500]"
               />
+
+              <p id="password-hint" className="sr-only">
+                8 caractères minimum, dont une majuscule, une minuscule, un chiffre et un caractère
+                spécial parmi @$!%*?&.
+              </p>
             </div>
 
             {error && (
@@ -125,7 +131,7 @@ export default function RegisterPage() {
               type="submit"
               disabled={isLoading}
               aria-busy={isLoading}
-              className="mx-auto h-[50px] w-full sm:w-[77%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
+              className="mx-auto h-[50px] w-full cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] sm:w-[77%]"
             >
               {isLoading ? 'Inscription en cours...' : "S'inscrire"}
             </button>
@@ -148,7 +154,7 @@ export default function RegisterPage() {
           alt=""
           fill
           priority
-          sizes="100vw"
+          sizes="(min-width: 1024px) 61vw, 100vw"
           className="object-cover object-right"
         />
       </div>

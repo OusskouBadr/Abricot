@@ -114,7 +114,7 @@ export default function TaskFormModal({ projectId, members, task, onClose }: Tas
             </p>
           )}
 
-          <fieldset disabled={isLoading} className="flex flex-col gap-5">
+          <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-5">
             <Input
               id="task-title"
               label="Titre*"

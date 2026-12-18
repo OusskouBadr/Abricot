@@ -61,9 +61,11 @@ export default function LoginPage() {
 
         {/* Formulaire */}
         <div className="flex w-full max-w-[280px] flex-1 flex-col justify-center">
-          <h1 className="mb-8 text-center text-[32px] font-semibold text-[#D45500] sm:text-[40px]">Connexion</h1>
+          <h1 className="mb-8 text-center text-[32px] font-semibold text-[#D45500] sm:text-[40px]">
+            Connexion
+          </h1>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-7">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5 sm:gap-7">
             <div className="flex flex-col gap-2">
               <label htmlFor="email" className="text-sm text-[#202020]">
                 Email
@@ -82,7 +84,7 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="flex flex-col gap-5 sm:gap-5">
+            <div className="flex flex-col gap-2">
               <label htmlFor="password" className="text-sm text-[#202020]">
                 Mot de passe
               </label>
@@ -109,7 +111,7 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading}
               aria-busy={isLoading}
-              className="mx-auto h-[50px] w-full sm:w-[88%] cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
+              className="mx-auto h-[50px] w-full cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] sm:w-[88%]"
             >
               {isLoading ? 'Connexion en cours...' : 'Se connecter'}
             </button>

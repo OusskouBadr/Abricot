@@ -160,14 +160,14 @@ export default function ProfileForm({ user }: { user: User }) {
   return (
     <section
       aria-labelledby="profile-title"
-      className="rounded-xl border border-gray-200 bg-white px-12 py-8"
+      className="rounded-xl border border-gray-200 bg-white px-4 py-6 sm:px-8 sm:py-8 lg:px-12"
     >
       <div className="mb-8">
         <h1 id="profile-title" className="text-lg font-medium text-[#202020]">
           Mon compte
         </h1>
 
-        <p className="mt-1 text-sm text-gray-500">{user.name || user.email}</p>
+        <p className="mt-1 text-sm wrap-anywhere text-gray-500">{user.name || user.email}</p>
       </div>
 
       {error && (
@@ -289,7 +289,7 @@ export default function ProfileForm({ user }: { user: User }) {
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap gap-4">
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
           {!isEditing ? (
             <Button
               key="edit"

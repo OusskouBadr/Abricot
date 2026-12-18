@@ -66,19 +66,25 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
   return (
     <section className="flex flex-col gap-8">
       {/* Informations et actions du projet */}
-      <div className="flex items-start gap-5">
+      <div className="flex items-start gap-3 sm:gap-5">
         <Link
           href="/projects"
           aria-label="Retour aux projets"
-          className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[#D45500]"
+          className="relative h-10 w-10 shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[#D45500] sm:h-[57px] sm:w-[57px]"
         >
-          <Image src="/icons/arrow-left.svg" alt="" width={57} height={57} />
+          <Image
+            src="/icons/arrow-left.svg"
+            alt=""
+            fill
+            sizes="(min-width: 640px) 57px, 40px"
+            className="object-contain"
+          />
         </Link>
 
-        <div className="flex flex-1 flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-4">
-              <h1 className="text-2xl font-medium">{project.name}</h1>
+              <h1 className="text-xl font-medium wrap-anywhere sm:text-2xl">{project.name}</h1>
 
               {isAdmin && <EditProjectButton project={project} />}
             </div>

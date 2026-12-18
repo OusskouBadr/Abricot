@@ -50,19 +50,19 @@ export default function Modal({ title, children, onClose, isLoading = false }: M
 
         if (isOutside) closeModal();
       }}
-      className="fixed inset-0 m-auto max-h-[90vh] w-[90vw] max-w-[456px] overflow-y-auto rounded-lg bg-white px-6 pt-16 pb-14 text-[#202020] backdrop:bg-black/30 sm:px-14"
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-[456px] overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg bg-white px-4 pt-12 pb-6 text-[#202020] backdrop:bg-black/30 sm:px-14 sm:pt-16 sm:pb-14"
     >
       <button
         type="button"
         aria-label="Fermer la fenêtre"
         onClick={closeModal}
         disabled={isLoading}
-        className="absolute top-5 right-6 flex h-8 w-8 cursor-pointer items-center justify-center text-2xl font-light text-gray-500 hover:text-black"
+        className="absolute top-2 right-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-2xl font-light text-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:opacity-50 sm:top-4 sm:right-4"
       >
         ×
       </button>
 
-      <h2 id={titleId} className="mb-7 text-xl font-medium">
+      <h2 id={titleId} className="mb-6 text-lg font-medium wrap-anywhere sm:mb-7 sm:text-xl">
         {title}
       </h2>
 

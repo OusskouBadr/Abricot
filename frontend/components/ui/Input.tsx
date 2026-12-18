@@ -36,7 +36,7 @@ export default function Input({
         id={id}
         aria-invalid={error ? true : props['aria-invalid']}
         aria-describedby={describedBy}
-        className={`w-full rounded-md border bg-white px-4 text-sm text-[#202020] placeholder:text-gray-500 read-only:bg-gray-50 focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-gray-100 ${
+        className={`w-full max-w-full min-w-0 rounded-md border bg-white px-4 text-sm text-[#202020] placeholder:text-gray-500 read-only:bg-gray-50 focus-visible:outline-2 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-gray-100 ${
           compact ? 'h-10' : 'h-[50px]'
         } ${error ? 'border-red-600' : 'border-gray-300'} ${className}`}
       />

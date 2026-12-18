@@ -18,7 +18,7 @@ export default async function ProjectsPage() {
 
   return (
     <section>
-      <div className="mb-14 flex items-center justify-between gap-4">
+      <div className="mb-8 flex flex-col items-start gap-4 sm:mb-14 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-medium">Mes projets</h1>
 
@@ -35,7 +35,7 @@ export default async function ProjectsPage() {
       ) : projects.length === 0 ? (
         <p className="py-16 text-center text-gray-600">Vous n&apos;avez pas encore de projet.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

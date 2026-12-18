@@ -38,7 +38,7 @@ export default function LogoutButton() {
         type="button"
         onClick={handleLogout}
         disabled={isLoading}
-        className="cursor-pointer rounded-lg bg-[#202020] px-4 py-2 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-60"
+        className="min-h-11 w-full cursor-pointer rounded-lg bg-[#202020] px-4 py-2 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] disabled:opacity-60 sm:w-auto"
       >
         {isLoading ? 'Déconnexion...' : 'Se déconnecter'}
       </button>

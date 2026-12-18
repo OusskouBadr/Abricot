@@ -22,12 +22,7 @@ type TaskListProps = {
   currentUser: User;
 };
 
-export default function TaskList({
-  tasks,
-  members,
-  canEdit,
-  currentUser,
-}: TaskListProps) {
+export default function TaskList({ tasks, members, canEdit, currentUser }: TaskListProps) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [calendarDate, setCalendarDate] = useState<string | null>(null);
@@ -37,9 +32,7 @@ export default function TaskList({
 
     const now = new Date();
 
-    const today = new Date(
-      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
-    );
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 
     setCalendarDate(today.toISOString().slice(0, 10));
   }
@@ -64,41 +57,30 @@ export default function TaskList({
     );
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-8">
+    <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-3 sm:p-5 lg:p-8">
       <div className="mb-10 flex flex-wrap items-center justify-between gap-5">
         <div>
           <h2 className="text-lg font-semibold">Tâches</h2>
 
           <p className="mt-1 text-sm text-gray-600">
-            {calendarDate
-              ? 'Par date d’échéance'
-              : 'Par ordre de priorité'}
+            {calendarDate ? 'Par date d’échéance' : 'Par ordre de priorité'}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:w-auto xl:gap-4">
           {/* Changement de vue */}
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <button
               type="button"
               aria-pressed={!calendarDate}
               onClick={() => setCalendarDate(null)}
-              className={`flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] ${
-                !calendarDate
-                  ? 'bg-[#FFE8D9]'
-                  : 'bg-white hover:bg-[#FFF4EB]'
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] ${
+                !calendarDate ? 'bg-[#FFE8D9]' : 'bg-white hover:bg-[#FFF4EB]'
               }`}
             >
               <span className="relative h-4 w-4 shrink-0">
-                <Image
-                  src="/icons/tasks.svg"
-                  alt=""
-                  fill
-                  sizes="16px"
-                  className="object-contain"
-                />
+                <Image src="/icons/tasks.svg" alt="" fill sizes="16px" className="object-contain" />
               </span>
-
               Liste
             </button>
 
@@ -106,10 +88,8 @@ export default function TaskList({
               type="button"
               aria-pressed={!!calendarDate}
               onClick={openCalendar}
-              className={`flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] ${
-                calendarDate
-                  ? 'bg-[#FFE8D9]'
-                  : 'bg-white hover:bg-[#FFF4EB]'
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] ${
+                calendarDate ? 'bg-[#FFE8D9]' : 'bg-white hover:bg-[#FFF4EB]'
               }`}
             >
               <span className="relative h-4 w-4 shrink-0">
@@ -121,7 +101,6 @@ export default function TaskList({
                   className="object-contain"
                 />
               </span>
-
               Calendrier
             </button>
           </div>
@@ -131,27 +110,23 @@ export default function TaskList({
             aria-label="Filtrer par statut"
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="h-12 cursor-pointer rounded-md border border-gray-200 bg-white px-4 text-xs text-gray-600 focus-visible:outline-2 focus-visible:outline-[#D45500]"
+            className="h-12 w-full cursor-pointer rounded-md border border-gray-200 bg-white px-4 text-xs text-gray-600 focus-visible:outline-2 focus-visible:outline-[#D45500] sm:w-auto"
           >
             <option value="">Statut</option>
 
             <option value="TODO">{taskStatusLabels.TODO}</option>
 
-            <option value="IN_PROGRESS">
-              {taskStatusLabels.IN_PROGRESS}
-            </option>
+            <option value="IN_PROGRESS">{taskStatusLabels.IN_PROGRESS}</option>
 
             <option value="DONE">{taskStatusLabels.DONE}</option>
 
             {tasks.some((task) => task.status === 'CANCELLED') && (
-              <option value="CANCELLED">
-                {taskStatusLabels.CANCELLED}
-              </option>
+              <option value="CANCELLED">{taskStatusLabels.CANCELLED}</option>
             )}
           </select>
 
           {/* Recherche par titre ou description */}
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <input
               type="search"
               aria-label="Rechercher une tâche"
@@ -186,10 +161,7 @@ export default function TaskList({
       ) : (
         <div className="flex flex-col gap-4">
           {filteredTasks.length === 0 ? (
-            <p
-              role="status"
-              className="py-12 text-center text-sm text-gray-600"
-            >
+            <p role="status" className="py-12 text-center text-sm text-gray-600">
               {tasks.length === 0
                 ? 'Ce projet ne contient aucune tâche.'
                 : 'Aucune tâche ne correspond à votre recherche.'}

@@ -28,11 +28,11 @@ export default async function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="flex min-h-[340px] flex-col justify-between gap-6 rounded-lg border border-gray-200 bg-white p-8 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500]"
+      className="flex min-h-[280px] min-w-0 flex-col justify-between gap-6 rounded-lg border border-gray-200 bg-white p-5 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] lg:min-h-[340px] lg:p-6 xl:p-8"
     >
       {/* Informations du projet */}
       <div>
-        <h2 className="text-lg font-medium">{project.name}</h2>
+        <h2 className="text-lg font-medium wrap-anywhere">{project.name}</h2>
 
         <p className="mt-2 line-clamp-3 text-sm text-gray-600">
           {project.description || 'Aucune description'}

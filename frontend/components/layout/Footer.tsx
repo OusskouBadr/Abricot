@@ -14,9 +14,7 @@ export default function Footer() {
           />
         </div>
 
-        <p className="text-xs whitespace-nowrap sm:text-sm">
-          &copy; Abricot 2026
-        </p>
+        <p className="text-xs whitespace-nowrap sm:text-sm">&copy; Abricot 2026</p>
       </div>
     </footer>
   );

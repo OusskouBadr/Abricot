@@ -76,7 +76,7 @@ export default function CreateProjectButton({ currentUserId }: { currentUserId?:
               </p>
             )}
 
-            <fieldset disabled={isLoading} className="flex flex-col gap-5">
+            <fieldset disabled={isLoading} className="flex min-w-0 flex-col gap-5">
               <Input
                 id="project-name"
                 label="Titre*"
