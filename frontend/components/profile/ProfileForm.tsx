@@ -82,14 +82,16 @@ export default function ProfileForm({ user }: { user: User }) {
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     const cleanEmail = email.trim();
 
-    const profileChanged = fullName !== (user.name ?? '').trim() || cleanEmail !== user.email;
+    const nameChanged = fullName !== (user.name ?? '').trim();
+    const emailChanged = cleanEmail !== user.email;
+    const profileChanged = nameChanged || emailChanged;
 
     if (!profileChanged && !changePassword) {
       cancelEditing();
       return;
     }
 
-    if (profileChanged && fullName.length < 2) {
+    if (nameChanged && fullName.length < 2) {
       setError('Le nom doit contenir au moins deux caractères.');
       return;
     }
@@ -124,8 +126,8 @@ export default function ProfileForm({ user }: { user: User }) {
       // On appelle uniquement les API nécessaires.
       if (profileChanged) {
         await updateAccount('/api/auth/profile', {
-          name: fullName,
-          email: cleanEmail,
+          ...(nameChanged ? { name: fullName } : {}),
+          ...(emailChanged ? { email: cleanEmail } : {}),
         });
 
         profileUpdated = true;

@@ -5,11 +5,11 @@ export async function PUT(request: Request) {
   try {
     const { name, email } = await request.json();
 
+    // Validation des informations à modifier.
     if (
-      typeof name !== 'string' ||
-      typeof email !== 'string' ||
-      name.trim().length < 2 ||
-      !email.trim()
+      (name === undefined && email === undefined) ||
+      (name !== undefined && (typeof name !== 'string' || name.trim().length < 2)) ||
+      (email !== undefined && (typeof email !== 'string' || !email.trim()))
     ) {
       return NextResponse.json(
         {
@@ -23,8 +23,8 @@ export async function PUT(request: Request) {
     const response = await authenticatedFetch('/auth/profile', {
       method: 'PUT',
       body: JSON.stringify({
-        name: name.trim(),
-        email: email.trim(),
+        ...(name !== undefined ? { name: name.trim() } : {}),
+        ...(email !== undefined ? { email: email.trim() } : {}),
       }),
     });
 

@@ -1,4 +1,5 @@
 import { authenticatedFetch } from '@/lib/api';
+import { getProjects } from '@/lib/projects';
 import type { Task } from '@/lib/tasks';
 
 export type DashboardTask = Task & {
@@ -17,7 +18,11 @@ const priorityOrder = {
 };
 
 export async function getAssignedTasks(): Promise<DashboardTask[]> {
-  const response = await authenticatedFetch('/dashboard/assigned-tasks');
+  const [response, projects] = await Promise.all([
+    authenticatedFetch('/dashboard/assigned-tasks'),
+    getProjects(),
+  ]);
+
   const result = await response.json();
 
   if (!response.ok || !result.success) {
@@ -26,10 +31,15 @@ export async function getAssignedTasks(): Promise<DashboardTask[]> {
 
   const tasks: DashboardTask[] = result.data.tasks;
 
-  // Classement par priorité, puis par échéance.
-  return tasks.sort(
-    (a, b) =>
-      priorityOrder[b.priority] - priorityOrder[a.priority] ||
-      (a.dueDate || '9999').localeCompare(b.dueDate || '9999'),
-  );
+  // Liste des projets auxquels l'utilisateur a toujours accès.
+  const accessibleProjectIds = new Set(projects.map((project) => project.id));
+
+  // Filtrage des tâches accessibles et classement par priorité.
+  return tasks
+    .filter((task) => accessibleProjectIds.has(task.projectId))
+    .sort(
+      (a, b) =>
+        priorityOrder[b.priority] - priorityOrder[a.priority] ||
+        (a.dueDate || '9999').localeCompare(b.dueDate || '9999'),
+    );
 }

@@ -157,15 +157,9 @@ export default function GenerateTasksButton({ projectId, members }: GenerateTask
       return;
     }
 
-    setTasks((previous) => {
-      const exists = previous.some((task) => task.id === editingTask.id);
-
-      if (exists) {
-        return previous.map((task) => (task.id === editingTask.id ? editingTask : task));
-      }
-
-      return [...previous, editingTask];
-    });
+    setTasks((previous) =>
+      previous.map((task) => (task.id === editingTask.id ? editingTask : task)),
+    );
 
     setHasGenerated(true);
     setEditingTask(null);

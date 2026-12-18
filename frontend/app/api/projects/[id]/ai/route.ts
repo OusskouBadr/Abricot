@@ -49,8 +49,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     const apiKey = process.env.GROQ_API_KEY;
 
-    console.log('Clé Groq détectée :', Boolean(apiKey));
-
     if (!apiKey) {
       return Response.json(
         {

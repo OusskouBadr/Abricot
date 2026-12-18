@@ -97,7 +97,7 @@ export default function TaskFormModal({ projectId, members, task, onClose }: Tas
   return (
     <Modal title={task ? 'Modifier' : 'Créer une tâche'} onClose={onClose} isLoading={isLoading}>
       {warning ? (
-        <div className="6 flex flex-col">
+        <div className="flex flex-col gap-6">
           <p role="status" className="text-sm text-[#92400E]">
             {warning}
           </p>
