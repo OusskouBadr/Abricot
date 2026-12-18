@@ -8,9 +8,16 @@ type ModalProps = {
   children: ReactNode;
   onClose: () => void;
   isLoading?: boolean;
+  size?: 'default' | 'wide';
 };
 
-export default function Modal({ title, children, onClose, isLoading = false }: ModalProps) {
+export default function Modal({
+  title,
+  children,
+  onClose,
+  isLoading = false,
+  size = 'default',
+}: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -50,7 +57,11 @@ export default function Modal({ title, children, onClose, isLoading = false }: M
 
         if (isOutside) closeModal();
       }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-[456px] overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg bg-white px-4 pt-12 pb-6 text-[#202020] backdrop:bg-black/30 sm:px-14 sm:pt-16 sm:pb-14"
+      className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg bg-white px-4 pt-12 pb-6 text-[#202020] backdrop:bg-black/30 ${
+        size === 'wide'
+          ? 'max-w-[850px] sm:px-8 sm:pt-12 sm:pb-8'
+          : 'max-w-[456px] sm:px-14 sm:pt-16 sm:pb-14'
+      }`}
     >
       <button
         type="button"
@@ -62,7 +73,10 @@ export default function Modal({ title, children, onClose, isLoading = false }: M
         ×
       </button>
 
-      <h2 id={titleId} className="mb-6 text-lg font-medium wrap-anywhere sm:mb-7 sm:text-xl">
+      <h2
+        id={titleId}
+        className="mb-6 text-lg font-medium wrap-anywhere sm:mb-7 sm:text-xl"
+      >
         {title}
       </h2>
 
