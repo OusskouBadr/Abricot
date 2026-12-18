@@ -84,17 +84,17 @@ export default function DashboardTaskCard({ task, compact = false }: DashboardTa
         </span>
       </div>
 
-      <Link
+        <Link
         href={`/projects/${task.projectId}#task-${task.id}`}
         aria-label={`Voir la tâche ${task.title}`}
-        className={`min-w-[100px] rounded-lg bg-[#202020] px-8 py-3 text-center text-sm text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D45500] ${
-          compact
+        className={`inline-flex min-h-[50px] min-w-[100px] items-center justify-center rounded-[10px] bg-[#1F1F1F] px-8 py-3 text-center text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D45500] ${
+            compact
             ? 'col-span-2 mt-4 justify-self-stretch sm:justify-self-start'
             : 'col-span-2 mt-2 justify-self-stretch sm:col-span-1 sm:col-start-2 sm:justify-self-end'
         }`}
-      >
+        >
         Voir
-      </Link>
+        </Link>
     </article>
   );
 }

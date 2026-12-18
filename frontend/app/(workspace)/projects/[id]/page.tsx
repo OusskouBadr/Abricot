@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import ProjectMembers from '@/components/projects/ProjectMembers';
 import EditProjectButton from '@/components/projects/EditProjectButton';
+import GenerateTasksButton from '@/components/tasks/GenerateTasksButton';
 import TaskList from '@/components/tasks/TaskList';
 import CreateTaskButton from '@/components/tasks/CreateTaskButton';
 import { connection } from 'next/server';
@@ -91,10 +92,17 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
 
             <p className="mt-2 text-sm text-gray-600">{project.description}</p>
           </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <CreateTaskButton
+            projectId={project.id}
+            members={projectMembers}
+          />
 
-          <div className="flex items-center gap-3">
-            <CreateTaskButton projectId={project.id} members={projectMembers} />
-          </div>
+          <GenerateTasksButton
+            projectId={project.id}
+            members={projectMembers}
+          />
+        </div>
         </div>
       </div>
 

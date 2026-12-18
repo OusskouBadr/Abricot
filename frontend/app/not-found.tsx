@@ -34,7 +34,7 @@ export default function NotFound() {
 
         <Link
           href="/dashboard"
-          className="mt-10 rounded-lg bg-[#202020] px-8 py-4 text-sm text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D3590B]"
+          className="mt-10 inline-flex min-h-[50px] items-center justify-center rounded-[10px] bg-[#1F1F1F] px-8 py-[13px] text-center text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D3590B]"
         >
           Retour au tableau de bord
         </Link>

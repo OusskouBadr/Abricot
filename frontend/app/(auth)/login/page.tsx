@@ -111,7 +111,7 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading}
               aria-busy={isLoading}
-              className="mx-auto h-[50px] w-full cursor-pointer rounded-[10px] bg-[#202020] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] sm:w-[88%]"
+              className="mx-auto h-[50px] w-full cursor-pointer rounded-[10px] bg-[#1F1F1F] text-sm text-white transition-colors hover:bg-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] sm:w-[88%]"
             >
               {isLoading ? 'Connexion en cours...' : 'Se connecter'}
             </button>

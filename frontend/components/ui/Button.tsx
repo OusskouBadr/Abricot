@@ -19,8 +19,9 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const variants = {
-    primary: 'bg-[#202020] text-white hover:bg-[#383838]',
-    secondary: 'border border-[#D45500] bg-white text-[#D45500] hover:bg-[#FFE8D9]',
+    primary: 'bg-[#1F1F1F] text-white hover:bg-[#383838]',
+    secondary:
+      'border border-[#B54B00] bg-white text-[#B54B00] hover:bg-[#FFE8D9]',
   };
 
   return (
@@ -29,13 +30,9 @@ export default function Button({
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] disabled:cursor-not-allowed ${
+      className={`inline-flex min-h-[50px] max-w-full cursor-pointer items-center justify-center gap-[10px] rounded-[10px] text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D45500] disabled:cursor-not-allowed disabled:bg-[#E5E7EB] disabled:text-gray-600 ${
         variants[variant]
-      } ${
-        compact
-          ? 'min-h-10 px-4 py-2 disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF]'
-          : 'min-h-[50px] px-7 py-3 disabled:opacity-60'
-      } ${className}`}
+      } ${compact ? 'px-4 py-[13px]' : 'px-7 py-[13px]'} ${className}`}
     >
       {isLoading ? loadingLabel : children}
     </button>

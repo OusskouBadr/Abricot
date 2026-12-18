@@ -65,7 +65,12 @@ export default function CreateProjectButton({ currentUserId }: { currentUserId?:
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>+ Créer un projet</Button>
+      <Button
+        onClick={() => setIsOpen(true)}
+        className="w-[181px]"
+      >
+        + Créer un projet
+      </Button>
 
       {isOpen && (
         <Modal title="Créer un projet" onClose={closeModal} isLoading={isLoading}>

@@ -15,7 +15,7 @@ export default function CreateTaskButton({ projectId, members }: CreateTaskButto
 
   return (
     <>
-      <Button compact onClick={() => setIsOpen(true)}>
+      <Button onClick={() => setIsOpen(true)}>
         Créer une tâche
       </Button>
 
