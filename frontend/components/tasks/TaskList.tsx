@@ -22,7 +22,12 @@ type TaskListProps = {
   currentUser: User;
 };
 
-export default function TaskList({ tasks, members, canEdit, currentUser }: TaskListProps) {
+export default function TaskList({
+  tasks,
+  members,
+  canEdit,
+  currentUser,
+}: TaskListProps) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [calendarDate, setCalendarDate] = useState<string | null>(null);
@@ -32,7 +37,9 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
 
     const now = new Date();
 
-    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const today = new Date(
+      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+    );
 
     setCalendarDate(today.toISOString().slice(0, 10));
   }
@@ -63,7 +70,9 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
           <h2 className="text-lg font-semibold">Tâches</h2>
 
           <p className="mt-1 text-sm text-gray-600">
-            {calendarDate ? 'Par date d’échéance' : 'Par ordre de priorité'}
+            {calendarDate
+              ? 'Par date d’échéance'
+              : 'Par ordre de priorité'}
           </p>
         </div>
 
@@ -74,17 +83,22 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
               type="button"
               aria-pressed={!calendarDate}
               onClick={() => setCalendarDate(null)}
-              className={`flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-xs transition-colors ${
-                !calendarDate ? 'bg-[#111111] text-white' : 'text-[#D45500] hover:bg-[#FFE8D9]'
+              className={`flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] ${
+                !calendarDate
+                  ? 'bg-[#FFE8D9]'
+                  : 'bg-white hover:bg-[#FFF4EB]'
               }`}
             >
-              <Image
-                src="/icons/tasks.svg"
-                alt=""
-                width={16}
-                height={16}
-                className={!calendarDate ? 'brightness-0 invert' : ''}
-              />
+              <span className="relative h-4 w-4 shrink-0">
+                <Image
+                  src="/icons/tasks.svg"
+                  alt=""
+                  fill
+                  sizes="16px"
+                  className="object-contain"
+                />
+              </span>
+
               Liste
             </button>
 
@@ -92,17 +106,22 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
               type="button"
               aria-pressed={!!calendarDate}
               onClick={openCalendar}
-              className={`flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-xs transition-colors ${
-                calendarDate ? 'bg-[#111111] text-white' : 'text-[#D45500] hover:bg-[#FFE8D9]'
+              className={`flex cursor-pointer items-center gap-2 rounded-md px-4 py-3 text-xs text-[#D3590B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D3590B] ${
+                calendarDate
+                  ? 'bg-[#FFE8D9]'
+                  : 'bg-white hover:bg-[#FFF4EB]'
               }`}
             >
-              <Image
-                src="/icons/calendar.svg"
-                alt=""
-                width={15}
-                height={17}
-                className={calendarDate ? 'brightness-0 invert' : ''}
-              />
+              <span className="relative h-4 w-4 shrink-0">
+                <Image
+                  src="/icons/calendar.svg"
+                  alt=""
+                  fill
+                  sizes="16px"
+                  className="object-contain"
+                />
+              </span>
+
               Calendrier
             </button>
           </div>
@@ -118,12 +137,16 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
 
             <option value="TODO">{taskStatusLabels.TODO}</option>
 
-            <option value="IN_PROGRESS">{taskStatusLabels.IN_PROGRESS}</option>
+            <option value="IN_PROGRESS">
+              {taskStatusLabels.IN_PROGRESS}
+            </option>
 
             <option value="DONE">{taskStatusLabels.DONE}</option>
 
             {tasks.some((task) => task.status === 'CANCELLED') && (
-              <option value="CANCELLED">{taskStatusLabels.CANCELLED}</option>
+              <option value="CANCELLED">
+                {taskStatusLabels.CANCELLED}
+              </option>
             )}
           </select>
 
@@ -163,7 +186,10 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
       ) : (
         <div className="flex flex-col gap-4">
           {filteredTasks.length === 0 ? (
-            <p role="status" className="py-12 text-center text-sm text-gray-600">
+            <p
+              role="status"
+              className="py-12 text-center text-sm text-gray-600"
+            >
               {tasks.length === 0
                 ? 'Ce projet ne contient aucune tâche.'
                 : 'Aucune tâche ne correspond à votre recherche.'}

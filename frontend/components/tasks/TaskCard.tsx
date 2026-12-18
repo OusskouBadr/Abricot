@@ -35,7 +35,7 @@ type TaskCardProps = {
 
 export default function TaskCard({ task, members, canEdit, currentUser }: TaskCardProps) {
   return (
-    <article className="rounded-lg border border-gray-200 bg-white px-8 py-6">
+    <article id={`task-${task.id}`} className="scroll-mt-8 rounded-lg border border-gray-200 bg-white px-8 py-6">
       {/* Informations et actions de la tâche */}
       <div className="flex items-start justify-between gap-4">
         <div>
