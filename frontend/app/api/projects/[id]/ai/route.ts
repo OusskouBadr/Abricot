@@ -23,8 +23,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     const projectResult = await projectResponse.json();
+    // Récup du rôle user
     const role = projectResult.data?.project?.userRole;
 
+    // Vérif des permissions
     if (!projectResult.success || !['ADMIN', 'CONTRIBUTOR'].includes(role)) {
       return Response.json(
         {
@@ -67,6 +69,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
+        // Choix modéle GPT-OSS 20b
         model: 'openai/gpt-oss-20b',
         messages: [
           {
@@ -117,6 +120,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         },
       }),
       cache: 'no-store',
+      // Timeout = délai maximal 30sec
       signal: AbortSignal.timeout(30000),
     });
 

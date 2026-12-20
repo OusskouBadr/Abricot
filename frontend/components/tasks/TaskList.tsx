@@ -106,24 +106,28 @@ export default function TaskList({ tasks, members, canEdit, currentUser }: TaskL
           </div>
 
           {/* Filtre par statut */}
-          <select
-            aria-label="Filtrer par statut"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-            className="h-12 w-full cursor-pointer rounded-md border border-gray-200 bg-white px-4 text-xs text-gray-600 focus-visible:outline-2 focus-visible:outline-[#D45500] sm:w-auto"
-          >
-            <option value="">Statut</option>
+          <div className="relative w-full sm:w-auto">
+            <select
+              aria-label="Filtrer par statut"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+              className="h-12 w-full cursor-pointer appearance-none rounded-md border border-gray-200 bg-white pr-12 pl-4 text-sm text-gray-600 focus-visible:outline-2 focus-visible:outline-[#D45500]"
+            >
+              <option value="">Statut</option>
+              <option value="TODO">{taskStatusLabels.TODO}</option>
+              <option value="IN_PROGRESS">{taskStatusLabels.IN_PROGRESS}</option>
+              <option value="DONE">{taskStatusLabels.DONE}</option>
 
-            <option value="TODO">{taskStatusLabels.TODO}</option>
+              {tasks.some((task) => task.status === 'CANCELLED') && (
+                <option value="CANCELLED">{taskStatusLabels.CANCELLED}</option>
+              )}
+            </select>
 
-            <option value="IN_PROGRESS">{taskStatusLabels.IN_PROGRESS}</option>
-
-            <option value="DONE">{taskStatusLabels.DONE}</option>
-
-            {tasks.some((task) => task.status === 'CANCELLED') && (
-              <option value="CANCELLED">{taskStatusLabels.CANCELLED}</option>
-            )}
-          </select>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-5 h-2.5 w-2.5 -translate-y-2 rotate-45 border-r border-b border-gray-600"
+            />
+          </div>
 
           {/* Recherche par titre ou description */}
           <div className="relative w-full sm:w-auto">

@@ -10,11 +10,11 @@ export type DashboardTask = Task & {
   };
 };
 
-const priorityOrder = {
-  URGENT: 4,
-  HIGH: 3,
-  MEDIUM: 2,
-  LOW: 1,
+const statusOrder = {
+  IN_PROGRESS: 1,
+  TODO: 2,
+  DONE: 3,
+  CANCELLED: 4,
 };
 
 export async function getAssignedTasks(): Promise<DashboardTask[]> {
@@ -34,12 +34,12 @@ export async function getAssignedTasks(): Promise<DashboardTask[]> {
   // Liste des projets auxquels l'utilisateur a toujours accès.
   const accessibleProjectIds = new Set(projects.map((project) => project.id));
 
-  // Filtrage des tâches accessibles et classement par priorité.
+  // Classement par statut, puis par échéance.
   return tasks
     .filter((task) => accessibleProjectIds.has(task.projectId))
     .sort(
       (a, b) =>
-        priorityOrder[b.priority] - priorityOrder[a.priority] ||
+        statusOrder[a.status] - statusOrder[b.status] ||
         (a.dueDate || '9999').localeCompare(b.dueDate || '9999'),
     );
 }

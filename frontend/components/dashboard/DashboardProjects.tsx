@@ -83,8 +83,15 @@ export default function DashboardProjects({ tasks }: DashboardProjectsProps) {
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <Image src="/icons/folder.svg" alt="" width={20} height={20} />
-
+                    <span className="relative h-5 w-5 shrink-0">
+                      <Image
+                        src="/icons/folder.svg"
+                        alt=""
+                        fill
+                        sizes="20px"
+                        className="object-contain"
+                      />
+                    </span>
                     <h3 className="font-semibold wrap-anywhere">{project.name}</h3>
                   </div>
 
@@ -110,14 +117,15 @@ export default function DashboardProjects({ tasks }: DashboardProjectsProps) {
 
                     {nextDeadline && (
                       <span className="flex items-center gap-1 border-l border-gray-300 pl-3">
-                        <Image
-                          src="/icons/calendar.svg"
-                          alt=""
-                          width={16}
-                          height={16}
-                          className="grayscale"
-                        />
-
+                        <span className="relative h-4 w-4 shrink-0">
+                          <Image
+                            src="/icons/calendar.svg"
+                            alt=""
+                            fill
+                            sizes="16px"
+                            className="object-contain grayscale"
+                          />
+                        </span>
                         <time dateTime={nextDeadline}>{formatDate(nextDeadline)}</time>
                       </span>
                     )}

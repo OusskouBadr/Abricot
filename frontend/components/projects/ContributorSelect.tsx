@@ -54,7 +54,7 @@ export default function ContributorSelect({
     <div className="flex flex-col gap-2">
       <p className="text-xs font-medium">Contributeurs</p>
 
-      <details className="rounded-md border border-gray-300">
+      <details className="rounded-[4px] border border-gray-300">
         <summary className="flex min-h-[50px] cursor-pointer list-none items-center justify-between gap-2 px-4 text-xs text-[#6B7280] focus-visible:outline-2 focus-visible:outline-[#D45500] [&::-webkit-details-marker]:hidden">
           {selected.length > 0
             ? `${selected.length} collaborateur${selected.length > 1 ? 's' : ''}`

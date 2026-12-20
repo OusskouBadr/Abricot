@@ -24,11 +24,12 @@ export async function authenticatedFetch(
   if (options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-
+  // ...options récupère les options transmise a la fonction et no-store évite la mise en cache de la requete
   return fetch(`${process.env.API_URL}${endpoint}`, {
     ...options,
     headers,
     cache: 'no-store',
+    // Timeout = délai max ( ici 10s )
     signal: AbortSignal.timeout(10000),
   });
 }

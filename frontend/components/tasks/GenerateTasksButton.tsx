@@ -47,7 +47,7 @@ export default function GenerateTasksButton({ projectId, members }: GenerateTask
   const [showDeadline, setShowDeadline] = useState(false);
 
   const isLoading = isGenerating || isSaving;
-
+  // Fonction pour fermer et réinitialiser la modale
   function closeModal() {
     setIsOpen(false);
     setHasGenerated(false);
@@ -60,7 +60,7 @@ export default function GenerateTasksButton({ projectId, members }: GenerateTask
     setError('');
   }
 
-  // Génération de tâches avec l'IA
+  // Génération de tâches avec l'IA en envoyant le prompt a la route ia
   async function generateTasks() {
     if (!prompt.trim() || isLoading || saveUncertain) return;
 
@@ -120,6 +120,7 @@ export default function GenerateTasksButton({ projectId, members }: GenerateTask
     setError('');
   }
 
+  //Annule la modif
   function cancelEdit() {
     setEditingTask(null);
     setError('');
@@ -130,7 +131,7 @@ export default function GenerateTasksButton({ projectId, members }: GenerateTask
     setEditingTask((previous) => (previous ? { ...previous, ...changes } : null));
   }
 
-  // Sélection des collaborateurs
+  // Sélection des collaborateurs ( Ajout ou retire )
   function toggleAssignee(userId: string) {
     setEditingTask((previous) => {
       if (!previous) return null;
@@ -239,6 +240,7 @@ export default function GenerateTasksButton({ projectId, members }: GenerateTask
         `${error instanceof Error ? error.message : 'Erreur.'} Vérifiez les tâches enregistrées avant de réessayer.`,
       );
     } finally {
+      // Actualise les données serveur
       router.refresh();
       setIsSaving(false);
     }
